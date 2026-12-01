@@ -1,15 +1,74 @@
 class Pelanggan:
-    """Class untuk mengelola data preferensi pembeli yang dilayani oleh staf toko."""
+    """Merepresentasikan data preferensi pembeli yang dilayani di toko."""
 
-    def __init__(self, nama: str, budget_maksimal: float, kebutuhan: str):
-        self.nama = nama.strip() if nama and nama.strip() else "Pelanggan Umum"
-        self.budget_maksimal = float(budget_maksimal)
-        self.kebutuhan = kebutuhan.lower().strip()
+    def __init__(
+        self,
+        nama: str,
+        budget_maksimal: float,
+        kebutuhan: str,
+        ram_minimal: int,
+        prosesor_target: str,
+        penyimpanan_minimal: int,
+    ) -> None:
+        nama_bersih = nama.strip()
+        if not nama_bersih:
+            raise ValueError("Nama pembeli tidak boleh kosong.")
+        self._nama = nama_bersih
 
-    def tampilkan_preferensi(self):
-        """Menampilkan ringkasan data preferensi pembeli."""
-        print("\n--- Data Preferensi Pembeli ---")
-        print(f"Nama Pelanggan  : {self.nama}")
-        print(f"Budget Maksimal : Rp {self.budget_maksimal:,.0f}")
-        print(f"Kebutuhan Utama : {self.kebutuhan.capitalize()}")
-        print("-" * 35)
+        if budget_maksimal <= 0:
+            raise ValueError("Nominal budget harus lebih dari 0.")
+        self._budget_maksimal = float(budget_maksimal)
+
+        kebutuhan_bersih = kebutuhan.lower().strip()
+        if not kebutuhan_bersih:
+            raise ValueError("Kategori kebutuhan tidak boleh kosong.")
+        self._kebutuhan = kebutuhan_bersih
+
+        if ram_minimal <= 0:
+            raise ValueError("Minimal RAM harus lebih dari 0 GB.")
+        self._ram_minimal = int(ram_minimal)
+
+        prosesor_bersih = prosesor_target.lower().strip()
+        if not prosesor_bersih:
+            raise ValueError("Preferensi prosesor tidak boleh kosong.")
+        self._prosesor_target = prosesor_bersih
+
+        if penyimpanan_minimal <= 0:
+            raise ValueError("Minimal penyimpanan harus lebih dari 0 GB.")
+        self._penyimpanan_minimal = int(penyimpanan_minimal)
+
+    @property
+    def nama(self) -> str:
+        return self._nama
+
+    @property
+    def budget_maksimal(self) -> float:
+        return self._budget_maksimal
+
+    @property
+    def kebutuhan(self) -> str:
+        return self._kebutuhan
+
+    @property
+    def ram_minimal(self) -> int:
+        return self._ram_minimal
+
+    @property
+    def prosesor_target(self) -> str:
+        return self._prosesor_target
+
+    @property
+    def penyimpanan_minimal(self) -> int:
+        return self._penyimpanan_minimal
+
+    def tampilkan_preferensi(self) -> str:
+        """Mengembalikan ringkasan data preferensi pembeli."""
+        return (
+            "--- Data Preferensi Pembeli ---\n"
+            f"Nama Pelanggan     : {self._nama}\n"
+            f"Budget Maksimal    : Rp {self._budget_maksimal:,.0f}\n"
+            f"Kebutuhan Utama    : {self._kebutuhan.capitalize()}\n"
+            f"Minimal RAM        : {self._ram_minimal} GB\n"
+            f"Prosesor           : {self._prosesor_target.title()}\n"
+            f"Minimal Penyimpanan: {self._penyimpanan_minimal} GB"
+        )
