@@ -4,39 +4,51 @@ from pelanggan import Pelanggan
 
 
 class KriteriaFilter(ABC):
-    """Kontrak dasar untuk setiap aturan penyaringan laptop (OCP, LSP, ISP)."""
+    """Kontrak abstrak untuk aturan penyaringan kandidat laptop."""
 
     @abstractmethod
     def cocok(self, laptop: Laptop, pelanggan: Pelanggan) -> bool:
-        """Mengembalikan True jika laptop memenuhi kriteria."""
         raise NotImplementedError
 
 
 class FilterStokTersedia(KriteriaFilter):
-    """Meloloskan laptop yang stoknya lebih dari 0."""
-
     def cocok(self, laptop: Laptop, pelanggan: Pelanggan) -> bool:
         return laptop.tersedia()
 
 
 class FilterBudgetMaksimal(KriteriaFilter):
-    """Meloloskan laptop dengan harga <= budget maksimal pelanggan."""
-
     def cocok(self, laptop: Laptop, pelanggan: Pelanggan) -> bool:
         return laptop.harga <= pelanggan.budget_maksimal
 
 
 class FilterKategori(KriteriaFilter):
-    """Meloloskan laptop sesuai kategori kebutuhan pelanggan."""
-
     def cocok(self, laptop: Laptop, pelanggan: Pelanggan) -> bool:
         return laptop.kategori == pelanggan.kebutuhan
 
 
-class FilterMerk(KriteriaFilter):
-    """Contoh perluasan kriteria baru (OCP) tanpa mengubah SistemToko."""
+class FilterRamMinimal(KriteriaFilter):
+    def cocok(self, laptop: Laptop, pelanggan: Pelanggan) -> bool:
+        if pelanggan.ram_minimal is None:
+            return True
+        return laptop.ram_gb >= pelanggan.ram_minimal
 
-    def __init__(self, merk_target: str | None = None):
+
+class FilterProsesor(KriteriaFilter):
+    def cocok(self, laptop: Laptop, pelanggan: Pelanggan) -> bool:
+        if not pelanggan.prosesor_target:
+            return True
+        return pelanggan.prosesor_target in laptop.prosesor.lower()
+
+
+class FilterPenyimpananMinimal(KriteriaFilter):
+    def cocok(self, laptop: Laptop, pelanggan: Pelanggan) -> bool:
+        if pelanggan.penyimpanan_minimal is None:
+            return True
+        return laptop.penyimpanan_gb >= pelanggan.penyimpanan_minimal
+
+
+class FilterMerk(KriteriaFilter):
+    def __init__(self, merk_target: str | None = None) -> None:
         self.merk_target = merk_target.lower().strip() if merk_target else None
 
     def cocok(self, laptop: Laptop, pelanggan: Pelanggan) -> bool:
@@ -46,64 +58,60 @@ class FilterMerk(KriteriaFilter):
 
 
 class SistemToko:
-    """Class pengendali untuk katalog, rekomendasi, dan transaksi kasir."""
+    """Mengelola katalog laptop, rekomendasi, alternatif, dan transaksi kasir."""
 
-    def __init__(self, daftar_filter: list[KriteriaFilter] | None = None):
-        self._daftar_laptop: list[Laptop] = []
-        self._daftar_filter: list[KriteriaFilter] = daftar_filter or [
-            FilterStokTersedia(),
-            FilterBudgetMaksimal(),
-            FilterKategori(),
-        ]
+    def __init__(
+        self,
+        daftar_laptop: list[Laptop] | None = None,
+        daftar_filter: list[KriteriaFilter] | None = None,
+    ) -> None:
+        self._daftar_laptop: list[Laptop] = list(daftar_laptop) if daftar_laptop else []
+        self._daftar_filter: list[KriteriaFilter] = (
+            list(daftar_filter)
+            if daftar_filter is not None
+            else [
+                FilterStokTersedia(),
+                FilterBudgetMaksimal(),
+                FilterKategori(),
+                FilterRamMinimal(),
+                FilterProsesor(),
+                FilterPenyimpananMinimal(),
+            ]
+        )
 
     @property
     def daftar_laptop(self) -> list[Laptop]:
         return list(self._daftar_laptop)
 
-    def tambah_laptop(self, laptop: Laptop):
-        """Menambahkan objek Laptop ke katalog toko."""
+    def tambah_laptop(self, laptop: Laptop) -> None:
         self._daftar_laptop.append(laptop)
 
+    def tampilkan_semua_katalog(self) -> None:
+        print("\n================ DAFTAR KATALOG LAPTOP ================")
+        if not self._daftar_laptop:
+            print("Katalog laptop masih kosong.")
+            return
+        for idx, laptop in enumerate(self._daftar_laptop, start=1):
+            print(laptop.tampilkan_info(idx))
+            print("-" * 55)
+
     def cari_rekomendasi(self, pelanggan: Pelanggan) -> list[Laptop]:
-        """Menyaring laptop berdasarkan seluruh kriteria filter aktif."""
+        """Menyaring laptop yang memenuhi seluruh aturan pada self._daftar_filter."""
         return [
             laptop
             for laptop in self._daftar_laptop
             if all(aturan.cocok(laptop, pelanggan) for aturan in self._daftar_filter)
         ]
 
-    def cari_alternatif_termurah(self, jumlah: int = 3) -> list[Laptop]:
-        """Menampilkan alternatif laptop tersedia dengan harga terendah."""
-        tersedia = [item for item in self._daftar_laptop if item.tersedia()]
+    def cari_alternatif_termurah(self, batas: int = 3) -> list[Laptop]:
+        """Mengembalikan beberapa laptop tersedia dengan harga terendah."""
+        tersedia = [laptop for laptop in self._daftar_laptop if laptop.tersedia()]
         tersedia.sort(key=lambda item: item.harga)
-        return tersedia[:jumlah]
+        return tersedia[:batas]
 
-    def proses_transaksi(self, indeks_laptop: int, jumlah: int = 1) -> tuple[bool, str]:
-        """Memproses pembelian laptop dan mengurangi stok lewat Laptop.kurangi_stok()."""
-        if indeks_laptop < 1 or indeks_laptop > len(self._daftar_laptop):
+    def proses_transaksi(self, nomor_laptop: int, jumlah: int) -> tuple[bool, str]:
+        """Memproses pembelian berdasarkan nomor urut katalog (1-based) dan jumlah unit."""
+        if nomor_laptop < 1 or nomor_laptop > len(self._daftar_laptop):
             return False, "Nomor laptop tidak valid."
-
-        laptop = self._daftar_laptop[indeks_laptop - 1]
-        if not laptop.tersedia():
-            return False, f"Stok {laptop.merk} {laptop.tipe} sedang kosong."
-
-        if laptop.kurangi_stok(jumlah):
-            total = laptop.harga * jumlah
-            return (
-                True,
-                f"Transaksi berhasil: {jumlah}x {laptop.merk} {laptop.tipe} "
-                f"(Total: Rp {total:,.0f}). Sisa stok: {laptop.stok} unit.",
-            )
-
-        return False, f"Stok {laptop.merk} {laptop.tipe} tidak mencukupi."
-
-    def tampilkan_semua_katalog(self):
-        """Menampilkan seluruh daftar produk laptop di toko."""
-        print("\n================ DAFTAR KATALOG LAPTOP ================")
-        if not self._daftar_laptop:
-            print("Katalog laptop masih kosong.")
-            return
-
-        for idx, laptop in enumerate(self._daftar_laptop, start=1):
-            print(f"No. {idx}")
-            laptop.tampilkan_info()
+        laptop_terpilih = self._daftar_laptop[nomor_laptop - 1]
+        return laptop_terpilih.kurangi_stok(jumlah)
