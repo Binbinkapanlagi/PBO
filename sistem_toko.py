@@ -54,7 +54,7 @@ class FilterMerk(KriteriaFilter):
     def cocok(self, laptop: Laptop, pelanggan: Pelanggan) -> bool:
         if not self.merk_target:
             return True
-        return laptop.merk.lower() == self.merk_target
+        return laptop.merek.lower() == self.merk_target
 
 
 class SistemToko:
