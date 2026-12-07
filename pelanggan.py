@@ -10,6 +10,8 @@ class Pelanggan:
         prosesor_target: str,
         penyimpanan_minimal: int,
     ) -> None:
+        # Enkapsulasi: atribut dibuat protected (_) dan divalidasi dulu di constructor
+        # supaya data objek selalu valid sejak awal dibuat
         nama_bersih = nama.strip()
         if not nama_bersih:
             raise ValueError("Nama pembeli tidak boleh kosong.")
@@ -37,6 +39,7 @@ class Pelanggan:
             raise ValueError("Minimal penyimpanan harus lebih dari 0 GB.")
         self._penyimpanan_minimal = int(penyimpanan_minimal)
 
+    # Enkapsulasi: pakai @property biar atribut cuma bisa dibaca (read-only) dari luar class
     @property
     def nama(self) -> str:
         return self._nama
@@ -61,6 +64,7 @@ class Pelanggan:
     def penyimpanan_minimal(self) -> int:
         return self._penyimpanan_minimal
 
+    # SRP (Single Responsibility): class ini fokus ngurus data & ringkasan preferensi pelanggan aja
     def tampilkan_preferensi(self) -> str:
         """Mengembalikan ringkasan data preferensi pembeli."""
         return (
