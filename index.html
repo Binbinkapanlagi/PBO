@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Katalog Laptop ({{ laptops|length }} produk)</h2>
+<table>
+  <tr><th>No</th><th>Laptop</th><th>Kategori</th><th>Prosesor</th><th>RAM</th><th>SSD</th><th>Harga</th><th>Stok</th></tr>
+  {% for l in laptops %}
+  <tr>
+    <td>{{ loop.index }}</td>
+    <td>{{ l.merek }} {{ l.tipe }}</td>
+    <td>{{ l.kategori|capitalize }}</td>
+    <td>{{ l.prosesor }}</td>
+    <td>{{ l.ram_gb }} GB</td>
+    <td>{{ l.penyimpanan_gb }} GB</td>
+    <td>{{ l.harga|rp }}</td>
+    <td class="{{ 'stok0' if l.stok == 0 }}">{{ l.stok }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
