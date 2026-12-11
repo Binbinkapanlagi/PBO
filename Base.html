@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kasir Laptop{% endblock %}</title>
+  <style>
+    body{font-family:Calibri,Arial,sans-serif;margin:0;background:#f4f6f9;color:#333}
+    header{background:#1b3a5c;border-bottom:4px solid #f26b21;padding:14px 24px;color:#fff}
+    header h1{margin:0 0 8px;font-size:22px}
+    nav a{color:#fff;text-decoration:none;margin-right:18px;font-weight:bold}
+    nav a:hover{color:#f26b21}
+    main{max-width:1000px;margin:24px auto;padding:0 16px}
+    table{width:100%;border-collapse:collapse;background:#fff}
+    th{background:#1b3a5c;color:#fff;text-align:left}
+    th,td{padding:8px 10px;border-bottom:1px solid #dde3ea;font-size:14px}
+    .stok0{color:#c0392b;font-weight:bold}
+    form{background:#fff;padding:16px;border-left:5px solid #f26b21;max-width:480px}
+    label{display:block;margin-top:10px;font-weight:bold}
+    input,select{width:100%;padding:7px;margin-top:4px;box-sizing:border-box}
+    button{margin-top:14px;background:#f26b21;color:#fff;border:0;padding:9px 18px;font-weight:bold;cursor:pointer}
+    .pesan{padding:10px 14px;margin:14px 0;background:#fff;border-left:5px solid #2e8b57}
+    .pesan.gagal{border-left-color:#c0392b}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sistem Kasir &amp; Rekomendasi Laptop</h1>
+    <nav>
+      <a href="/">Katalog</a>
+      <a href="/rekomendasi">Cari Rekomendasi</a>
+      <a href="/transaksi">Transaksi</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
